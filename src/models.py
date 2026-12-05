@@ -11,6 +11,11 @@ class BaseProduct(ABC):
         price: float,
         quantity: int
     ):
+        if quantity == 0:
+            raise ValueError(
+                "Товар с нулевым количеством не может быть добавлен"
+            )
+
         self.name = name
         self.description = description
         self.price = price
@@ -48,10 +53,14 @@ class Product(PrintMixin, BaseProduct):
 
     def __add__(self, other: object) -> float:
         if not isinstance(other, Product):
-            raise TypeError("Можно складывать только товары.")
+            raise TypeError(
+                "Можно складывать только товары."
+            )
 
         if type(self) is not type(other):
-            raise TypeError("Нельзя складывать товары разных классов.")
+            raise TypeError(
+                "Нельзя складывать товары разных классов."
+            )
 
         return (
             self.price * self.quantity
@@ -134,6 +143,14 @@ class Category:
 
         self.__products.append(product)
         Category.product_count += 1
+
+    def average_price(self) -> float:
+        try:
+            return sum(
+                product.price for product in self.__products
+            ) / len(self.__products)
+        except ZeroDivisionError:
+            return 0
 
     def __str__(self) -> str:
         total_quantity = sum(
